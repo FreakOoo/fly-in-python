@@ -1,0 +1,3 @@
+the two githubs are separate this time
+push to fly-in-python master for github
+push to origin master for vogsphere
