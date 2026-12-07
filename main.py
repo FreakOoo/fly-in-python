@@ -3,9 +3,10 @@
 # currently this is just for test printing
 # I slopped the printout text
 
+from algo import Scout
 from parsing import ConfigParser, ParseError
 from structs import Drone, Zone, ZoneType
-from algo import Scout
+
 
 def main() -> None:
     """Print some test objects, then try to read the config."""
@@ -34,11 +35,11 @@ def main() -> None:
     try:
         config = ConfigParser("config.txt").read_config()
         print(f"config has {config.nb_drones} drones")
-        path = Scout(config)
+        path = Scout(config).shawty()
+        print([config.zones[i].name for i in path])
     except ParseError as error:
         print(f"Error: {error}")
 
-    
 
 if __name__ == "__main__":
     main()
