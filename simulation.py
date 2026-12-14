@@ -1,5 +1,5 @@
 
-from algo import Scout
+from algo import Planner, Scout
 from parsing import Config
 from structs import Drone, State, ZoneType
 
@@ -9,12 +9,17 @@ class SimulationError(Exception):
 
 
 class Simulation:
-    def __init__(self, config: Config) -> None:
+    def __init__(self, config: Config, multi: bool = True) -> None:
         self.config = config
         self.tick = 0
-        self.route = Scout(config).shawty()
+        scout = Scout(config)
+        routes = scout.routes() if multi else [scout.shawty()]
+        self.route = routes[0] if routes else []
+        paths = Planner(config).assign(routes) if self.route else []
         self.drones = [Drone(name=i + 1, location=config.start)
                        for i in range(config.nb_drones)]
+        for drone, path in zip(self.drones, paths):
+            drone.path = path
         self.occupants: list[list[int]] = [[] for _ in config.zones]
         self.occupants[config.start] = [d.name for d in self.drones]
         self.pending = [0] * len(config.zones)
@@ -67,10 +72,10 @@ class Simulation:
             self._settle(drone)
             moves[drone.name] = zones[drone.location].name
 
-        waiting.sort(key=lambda d: (-d.progress, d.name))
+        waiting.sort(key=lambda d: (len(d.path) - d.progress, d.name))
         for drone in waiting:
             here = drone.location
-            nxt = self.route[drone.progress + 1]
+            nxt = drone.path[drone.progress + 1]
             if not self._has_room(nxt) or not self._link_free(here, nxt):
                 continue
             self.occupants[here].remove(drone.name)
@@ -98,3 +103,16 @@ class Simulation:
                 raise SimulationError(f"stuck after {self.tick} turns")
             lines.append(" ".join(self.step()))
         return lines
+
+    @classmethod
+    def best(cls, config: Config) -> tuple["Simulation", list[str]]:
+        results = []
+        for multi in (True, False):
+            sim = cls(config, multi)
+            try:
+                results.append((sim, sim.run()))
+            except SimulationError as error:
+                last = error
+        if not results:
+            raise last
+        return min(results, key=lambda r: len(r[1]))

@@ -55,13 +55,15 @@ def report(path: str, color: bool) -> bool:
     print(f"single drone: {turns} {unit}, {priority} priority zone(s)")
 
     try:
-        lines = Simulation(config).run()
+        sim, lines = Simulation.best(config)
     except SimulationError as error:
         print(f"simulation error: {error}")
         return True
     print("simulation:")
     for number, line in enumerate(lines, 1):
         print(art.turn(number, line))
+    used = len({tuple(d.path) for d in sim.drones})
+    print(f"routes used: {used}")
     print(f"total: {art.summary(lines, config.nb_drones)}")
     return True
 
