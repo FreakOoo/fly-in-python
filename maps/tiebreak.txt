@@ -1,0 +1,10 @@
+# two routes of 2 turns: one through a priority zone, one through normal
+nb_drones: 1
+start_hub: s 0 0
+end_hub: e 4 0
+hub: p 2 1 [zone=priority color=green]
+hub: n 2 -1 [color=red]
+connection: s-n
+connection: n-e
+connection: s-p
+connection: p-e
