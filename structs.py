@@ -1,9 +1,11 @@
 """Data types used by the drone simulation."""
+
 from dataclasses import dataclass, field
 from enum import Enum
 
 
 class State(Enum):
+    """What a drone is doing."""
 
     WAIT = "waiting"
     INTRANS = "in_transit"
@@ -12,6 +14,7 @@ class State(Enum):
 
 @dataclass
 class Drone:
+    """A drone, its position and its route."""
 
     name: int
     location: int
@@ -22,6 +25,7 @@ class Drone:
 
 
 class ZoneType(Enum):
+    """Kind of zone, as spelled in the config file."""
 
     NORMAL = "normal"
     BLOCKED = "blocked"
@@ -31,6 +35,7 @@ class ZoneType(Enum):
 
 @dataclass
 class Connection:
+    """A two-way link between two zones."""
 
     from_zone: int
     towards: int
@@ -39,6 +44,7 @@ class Connection:
 
 @dataclass
 class Zone:
+    """A zone of the map."""
 
     name: str
     x: int

@@ -1,15 +1,25 @@
 
+"""Turn-by-turn simulation of the drones."""
+
 from algo import Planner, Scout
 from parsing import Config
 from structs import Drone, State, ZoneType
 
 
 class SimulationError(Exception):
-    pass
+    """The simulation cannot finish."""
 
 
 class Simulation:
+    """Move all drones to the end zone, one turn at a time."""
+
     def __init__(self, config: Config, multi: bool = True) -> None:
+        """Plan a route per drone and set up the zones.
+
+        Args:
+            config: The parsed map.
+            multi: Use several routes, or only the cheapest one.
+        """
         self.config = config
         self.tick = 0
         scout = Scout(config)
@@ -31,23 +41,28 @@ class Simulation:
 
     @staticmethod
     def _link(a: int, b: int) -> tuple[int, int]:
+        """Return a link key that ignores direction."""
         return (a, b) if a < b else (b, a)
 
     def _has_room(self, zone: int) -> bool:
+        """Tell if one more drone fits in a zone."""
         if zone in (self.config.start, self.config.end):
             return True
         taken = len(self.occupants[zone]) + self.pending[zone]
         return taken < self.config.zones[zone].max_drones
 
     def _link_free(self, a: int, b: int) -> bool:
+        """Tell if a link can take one more drone this turn."""
         key = self._link(a, b)
         return self.link_use.get(key, 0) < self.link_cap[key]
 
     def _use_link(self, a: int, b: int) -> None:
+        """Count one drone crossing a link this turn."""
         key = self._link(a, b)
         self.link_use[key] = self.link_use.get(key, 0) + 1
 
     def _settle(self, drone: Drone) -> None:
+        """Deliver a drone at the end, or park it in its zone."""
         if drone.location == self.config.end:
             drone.state = State.DONE
         else:
@@ -55,6 +70,11 @@ class Simulation:
             self.occupants[drone.location].append(drone.name)
 
     def step(self) -> list[str]:
+        """Play one turn.
+
+        Returns:
+            The moves of this turn, like 'D1-roof1'.
+        """
         self.tick += 1
         self.link_use = {}
         zones = self.config.zones
@@ -94,6 +114,14 @@ class Simulation:
         return [f"D{name}-{moves[name]}" for name in sorted(moves)]
 
     def run(self) -> list[str]:
+        """Play turns until every drone is delivered.
+
+        Returns:
+            One line of moves per turn.
+
+        Raises:
+            SimulationError: If there is no route or it gets stuck.
+        """
         if not self.route:
             raise SimulationError("no route from start to end")
         limit = 4 * (len(self.drones) + len(self.config.zones)) + 10
@@ -106,6 +134,17 @@ class Simulation:
 
     @classmethod
     def best(cls, config: Config) -> tuple["Simulation", list[str]]:
+        """Run multi-route and single-route, and keep the faster.
+
+        Args:
+            config: The parsed map.
+
+        Returns:
+            The winning simulation and its turn lines.
+
+        Raises:
+            SimulationError: If neither version finishes.
+        """
         results = []
         for multi in (True, False):
             sim = cls(config, multi)
