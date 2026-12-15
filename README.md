@@ -187,5 +187,5 @@ It's supposed to be a more easy way to go through the pseudo simulation.
 python3 -m pdb -c "b algo.py:36" -c "b algo.py:131" -c "b simulation.py:78" -c "c" main.py --plain maps/easy/02_simple_fork.txt
 ```
 
-If this doesn't work the way you intented or hoped, I blame python and pdb.
+If this doesn't work the way you intended or hoped, I blame python and pdb.
 
